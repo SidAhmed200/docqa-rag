@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/SidAhmed200/docqa-rag/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.165-009688)
 ![Claude](https://img.shields.io/badge/LLM-Claude-D97757)
 
 Ask questions about your own documents (PDF, Markdown, text) and get answers **grounded in the sources, with
