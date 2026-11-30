@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DocQA – RAG over your documents</title>
+<style>
+  :root { color-scheme: light dark; --accent: #3b6fd8; }
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+  h1 { margin-bottom: .2rem; } .muted { opacity: .7; }
+  form { display: flex; gap: .5rem; margin: 1rem 0; }
+  input[type=text] { flex: 1; padding: .6rem; font-size: 1rem; }
+  button { padding: .6rem 1rem; background: var(--accent); color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+  .card { border: 1px solid #8884; border-radius: 8px; padding: 1rem; margin: .8rem 0; }
+  blockquote { margin: .4rem 0; padding-left: .8rem; border-left: 3px solid var(--accent); }
+  code { font-size: .85em; }
+</style>
+</head>
+<body>
+<h1>DocQA</h1>
+<p class="muted">Ask questions about the indexed documents. Answers cite their sources.</p>
+
+<form id="upload"><input type="file" id="file" accept=".txt,.md,.pdf"><button>Upload</button></form>
+<p id="docs" class="muted"></p>
+
+<form id="ask"><input type="text" id="q" placeholder="e.g. Why should a JWT have an expiration time?" required><button>Ask</button></form>
+<div id="out"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+async function refreshDocs() {
+  const { documents } = await (await fetch("/documents")).json();
+  $("docs").textContent = "Indexed: " + Object.keys(documents).join(", ");
+}
+
+$("upload").onsubmit = async (e) => {
+  e.preventDefault();
+  if (!$("file").files[0]) return;
+  const fd = new FormData(); fd.append("file", $("file").files[0]);
+  const res = await fetch("/documents", { method: "POST", body: fd });
+  if (!res.ok) $("out").innerHTML = `<div class="card">Upload failed: ${esc((await res.json()).detail)}</div>`;
+  refreshDocs();
+};
+
+$("ask").onsubmit = async (e) => {
+  e.preventDefault();
+  $("out").innerHTML = '<p class="muted">Thinking…</p>';
+  const res = await fetch("/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+                                    body: JSON.stringify({ question: $("q").value }) });
+  const data = await res.json();
+  const cites = data.citations.map((c) => `<blockquote>${esc(c.quote)}<br><code>${esc(c.source)}</code></blockquote>`).join("");
+  $("out").innerHTML = `<div class="card"><p>${esc(data.answer)}</p>${cites}
+    <p class="muted"><small>generator: ${esc(data.generator)}</small></p></div>`;
+};
+
+refreshDocs();
+</script>
+</body>
+</html>

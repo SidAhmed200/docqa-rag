@@ -1,0 +1,12 @@
+[
+  {"question": "What is the difference between an image and a container?", "source": "docker.md"},
+  {"question": "How do multi-stage builds keep images small?", "source": "docker.md"},
+  {"question": "How can I persist data outside a container?", "source": "docker.md"},
+  {"question": "What are the three parts of a JWT?", "source": "jwt-security.md"},
+  {"question": "Why must the HS256 signing secret be long and random?", "source": "jwt-security.md"},
+  {"question": "What is object-level authorization?", "source": "jwt-security.md"},
+  {"question": "Is the token payload encrypted?", "source": "jwt-security.md"},
+  {"question": "What are the two steps of retrieval-augmented generation?", "source": "rag.md"},
+  {"question": "Why use overlapping chunks?", "source": "rag.md"},
+  {"question": "How does BM25 score a chunk?", "source": "rag.md"}
+]
